@@ -1,0 +1,6 @@
+build/native/
+test/
+__pycache__/
+*.pyc
+build/shot.py
+build/e2e_make.py

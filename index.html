@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>안내도 2D 지도</title>
+<meta name="description" content="건물 안내도 사진 한 장을 로봇이 다닐 수 있는 2D 지도로 바꾸는 알고리즘을 설명하고, 직접 만들고 편집해 볼 수 있는 사이트">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body class="home">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<header class="top float">
+  <a class="brand" href="index.html"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 11.5h7.5V20M13.5 4v7.5H21" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="16" r="1.8" fill="#7fb8b3"/></svg></span><span class="brand-t"><b>안내도 2D 지도</b><small>사진 한 장으로 로봇 지도</small></span></a>
+  <nav class="tabs" aria-label="사이트">
+    <a href="index.html" aria-current="page">소개</a>
+    <a href="make.html">지도 만들기</a>
+    <a href="edit.html">지도 편집</a>
+  </nav>
+  <a class="gh-ico" href="https://github.com/Wjs-SH/Wjs-SH.github.io" rel="noopener" aria-label="GitHub 저장소" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.290 6.530 5.470 7.590.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.930-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+</header>
+
+<main>
+<section class="hero3d" id="hero3d" aria-label="안내도 사진이 로봇 지도가 되는 과정">
+  <div class="h3-sticky">
+    <canvas id="h3-canvas" aria-hidden="true"></canvas>
+    <div class="h3-labels" id="h3-labels" aria-hidden="true"></div>
+    <div class="h3-phone" id="h3-phone" aria-hidden="true">
+      <span class="ph-btn v1"></span><span class="ph-btn v2"></span><span class="ph-btn pw"></span>
+      <div class="ph-screen">
+        <div class="ph-view">
+          <span class="ph-hole"></span><span class="ph-focus"></span>
+          <span class="ph-modes"><span>동영상</span><b>사진</b><span>인물</span></span>
+        </div>
+        <div class="ph-bar">
+          <span class="ph-flip"></span><span class="ph-shutter"></span><span class="ph-thumb"></span>
+        </div>
+      </div>
+    </div>
+    <div class="h3-flash" id="h3-flash" aria-hidden="true"></div>
+    <div class="h3-flat" aria-hidden="true">
+      <img class="on" src="assets/img/explain/01_input.webp" alt="">
+      <img src="assets/img/explain/08_nav.webp" alt="">
+      <img src="assets/img/explain/08_nav.webp" alt="">
+      <img src="assets/img/explain/09_semantic_map.webp" alt="">
+    </div>
+    <div class="h3-text">
+      <div class="h3-panel on">
+        <h1><span>안내도 사진 한 장으로</span> <span>로봇 지도를 만듭니다</span></h1>
+        <p class="lede">안내도 사진에서 글자·아이콘·피난경로를<br class="bw"> <span class="nw">걷어 내고,</span> 벽만 남긴 <span class="nw">2D 지도</span>와<br class="bw"> 방 정보를 자동으로 만듭니다.<br><span class="nw">CAD 도면도</span>, <span class="nw">학습 데이터도</span> 쓰지 않습니다.</p>
+        <div class="actions">
+          <a class="btn" href="make.html">지도 만들어 보기</a>
+          <a class="btn ghost" href="#how">어떻게 만드는지 보기</a>
+        </div>
+        <p class="h3-hint">아래로 내리면 사진을 찍고 지도로 바꿉니다</p>
+      </div>
+      <div class="h3-panel">
+        <h2>벽만 남깁니다</h2>
+        <p><span class="nw">방 번호</span>와 이름, 피난경로, 아이콘, 반사광을<br class="bw"> 지우고 벽선만 남긴 <span class="nw">2D 지도</span>입니다.<br>검은 곳은 벽, 흰 곳은 다닐 수 있는 곳입니다.</p>
+      </div>
+      <div class="h3-panel">
+        <h2>벽은 넘을 수 없는 경계</h2>
+        <p>지도를 세워 보면 로봇에게 어떤 의미인지 보입니다.<br>벽 상자 하나하나는 실제 지도의 검은 화소입니다.</p>
+      </div>
+      <div class="h3-panel">
+        <h2><span class="nw">방 번호</span>까지 붙은 지도</h2>
+        <p>읽어 둔 글자로 방마다 번호를 붙입니다.<br><span class="nw">ROS 지도(PGM + YAML)</span>와 <span class="nw">방 정보 JSON</span>으로<br class="bw"> 내려받아 바로 <span class="nw">쓸 수 있습니다.</span></p>
+        <div class="actions">
+          <a class="btn" href="edit.html?ex=kci/4F">이 지도 편집해 보기</a>
+        </div>
+      </div>
+    </div>
+    <ol class="h3-rail" aria-label="단계로 이동">
+      <li><button type="button">촬영</button></li>
+      <li><button type="button">2D 지도</button></li>
+      <li><button type="button">벽 세우기</button></li>
+      <li><button type="button">방 번호</button></li>
+    </ol>
+  </div>
+</section>
+
+<section class="block" id="how">
+  <div class="wrap">
+    <div class="head">
+      <h2>사진에서 지도까지, 열 단계</h2>
+      <p class="soft">아래로 내리면 왼쪽 그림이 그 단계의 실제 중간 결과로 바뀝니다. 모두 정보관 4층 사진 한 장에서 나온 결과입니다.</p>
+    </div>
+    <div class="story">
+      <div class="stage">
+        <div class="frame" id="frame" data-k="1" aria-live="polite">
+          <img data-k="1" class="on capture" src="assets/img/explain/00_capture.webp" alt="벽에 붙은 안내도를 휴대폰으로 찍는 모습">
+          <img data-k="2" src="assets/img/explain/01_input.webp" alt="원본 안내도 사진">
+          <img data-k="3" src="assets/img/explain/02_ocr.webp" alt="OCR 이 찾은 글자 상자">
+          <img data-k="4" src="assets/img/explain/03_text_removed.webp" alt="글자 획만 지운 사진">
+          <img data-k="5" src="assets/img/explain/04_semantic.webp" alt="피난경로·글자·아이콘을 분리한 그림">
+          <img data-k="6" src="assets/img/explain/05_candidates.webp" alt="벽 후보 세 가지">
+          <img data-k="7" src="assets/img/explain/06_fused.webp" alt="융합한 벽 후보">
+          <img data-k="8" src="assets/img/explain/07_rebuild.webp" alt="국소 대비로 다시 지은 벽">
+          <img data-k="9" src="assets/img/explain/08_nav.webp" alt="최종 2D 지도">
+          <img data-k="10" src="assets/img/explain/09_semantic_map.webp" alt="방 칸과 방 번호를 표시한 지도">
+          <div class="h3-phone frame-phone" aria-hidden="true">
+            <span class="ph-btn v1"></span><span class="ph-btn v2"></span><span class="ph-btn pw"></span>
+            <div class="ph-screen">
+              <div class="ph-view">
+                <span class="ph-hole"></span><span class="ph-focus"></span>
+                <span class="ph-modes"><span>동영상</span><b>사진</b><span>인물</span></span>
+              </div>
+              <div class="ph-bar">
+                <span class="ph-flip"></span><span class="ph-shutter"></span><span class="ph-thumb"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="caption" id="caption">원본 안내도 사진. 반사광과 조명 얼룩이 그대로 있습니다.</p>
+      </div>
+
+      <div class="steps">
+        <article class="step on" data-k="1" data-cap="로비 벽의 안내도를 휴대폰으로 찍습니다. 특별한 장비나 도면 파일은 필요 없습니다.">
+          <div class="no">1단계</div>
+          <h3>벽에 붙은 안내도를 휴대폰으로 찍습니다</h3>
+          <p>건물마다 로비나 엘리베이터 앞에 층 안내도가 붙어 있습니다. 이 안내도를 휴대폰으로 한 장 찍는 것이 입력의 전부입니다.</p>
+          <ul>
+            <li>정면에서 조금 비스듬해도, 반사광이 조금 있어도 괜찮습니다.</li>
+            <li>CAD 도면이나 건물 관리자의 자료를 받을 필요가 없습니다.</li>
+          </ul>
+        </article>
+
+        <article class="step" data-k="2" data-cap="원본 안내도 사진. 반사광과 조명 얼룩이 그대로 있습니다.">
+          <div class="no">2단계</div>
+          <h3>사람이 보라고 그린 그림에서 시작합니다</h3>
+          <p>입력은 로비 안내도를 휴대폰으로 찍은 사진 한 장입니다. 사람 눈에는 쉬운 그림이지만 컴퓨터에게는 어렵습니다.</p>
+          <ul>
+            <li><span class="nw">방 번호</span>·이름이 벽선에 붙어 있고, 글자 획도 벽처럼 어두운 선입니다.</li>
+            <li>빨간 피난경로와 화살표가 벽 위를 지나갑니다.</li>
+            <li>아크릴판 반사광, 조명 얼룩, 건물마다 다른 색과 선 두께가 있습니다.</li>
+          </ul>
+        </article>
+
+        <article class="step" data-k="3" data-cap="OCR 이 찾은 글자 상자(분홍). 상자는 '어디를 볼지'만 정합니다.">
+          <div class="no">3단계</div>
+          <h3>글자를 먼저 읽어 둡니다</h3>
+          <p>사진을 겹치는 타일로 잘라 두 배율로 OCR 을 돌립니다. 읽은 <span class="nw">방 번호</span>와 이름은 지우기 전에 좌표와 함께 저장해 두고, 나중에 방 이름표로 씁니다.</p>
+          <p class="why">이 사이트에서는 PaddleOCR 의 <span class="nw">PP-OCRv5</span> 한국어 모델을 브라우저 안에서 돌립니다. 벽선 하나를 사이에 둔 <span class="nw">방 번호</span>가 "404|405"처럼 붙어 읽히면 번호마다 상자를 나눕니다.</p>
+        </article>
+
+        <article class="step" data-k="4" data-cap="글자 상자 안의 획만 지우고 주변 색으로 메운 결과. 방 색면과 벽선은 남습니다.">
+          <div class="no">4단계</div>
+          <h3>상자가 아니라 획만 지웁니다</h3>
+          <p>글자 상자를 통째로 지우면 그 밑의 벽도 사라집니다. 그래서 상자 안에서 배경보다 어두운 화소(글자 획)만 골라 지우고, 둘레에서 가장 흔한 색으로 메웁니다.</p>
+          <ul>
+            <li>상자를 가로지르는 긴 가로·세로선은 벽으로 보고 미리 보호합니다.</li>
+            <li>상자 대부분이 어두우면 색칠된 방으로 보고, 획만 다시 뽑습니다.</li>
+          </ul>
+        </article>
+
+        <article class="step" data-k="5" data-cap="분리한 의미 요소: 빨강 = 피난경로, 자홍 = 글자, 노랑 = 아이콘.">
+          <div class="no">5단계</div>
+          <h3>피난경로와 아이콘을 따로 떼어 냅니다</h3>
+          <p>빨간 경로는 흰색으로 지우지 않고 복도 바닥색으로 채웁니다. 흰색으로 지우면 복도 한가운데 없는 경계선이 생기기 때문입니다.</p>
+          <p>화장실·엘리베이터·비상구 아이콘은 색과 모양으로 찾고, 상자가 아닌 아이콘 화소만 지웁니다. 벽과 겹치는 부분은 지우지 않습니다.</p>
+        </article>
+
+        <article class="step" data-k="6" data-cap="벽 후보 세 가지(① 벽 색, ② 어두운 선, ③ 국소 적응 이진화)와 합친 결과 ④. 검정이 벽 후보입니다.">
+          <div class="no">6단계</div>
+          <h3>벽 후보를 세 가지 방법으로 뽑습니다</h3>
+          <table class="t">
+            <tr><th>후보</th><th>잘 잡는 것</th><th>약점</th></tr>
+            <tr><td>벽 색</td><td>남색·파랑 벽선</td><td>비슷한 색의 방</td></tr>
+            <tr><td>어두운 선</td><td>대비가 강한 벽</td><td>진한 글자·아이콘</td></tr>
+            <tr><td>적응 이진화</td><td>조명에 연해진 벽</td><td>빗금·글자도 선으로</td></tr>
+          </table>
+        </article>
+
+        <article class="step" data-k="7" data-cap="글자·아이콘·경로 마스크를 빼고 세 후보를 합친 결과.">
+          <div class="no">7단계</div>
+          <h3>서로의 약점을 덮도록 합칩니다</h3>
+          <p>앞에서 분리한 글자·아이콘·경로를 후보에서 빼고, 주 후보 근처에서만 보조 후보를 더합니다. 글자 때문에 끊긴 벽은 원래 사진의 직선 증거가 있을 때만 다시 잇습니다.</p>
+          <p class="why">원칙: 벽은 사진에 실제로 있는 잉크 화소로만 만듭니다. 직선 검출 결과로 이상적인 선을 새로 그리지 않습니다.</p>
+        </article>
+
+        <article class="step" data-k="8" data-cap="국소 대비로 다시 지은 벽(위에 겹쳐 보기). 남아 있던 글자 획과 아이콘이 빠집니다.">
+          <div class="no">8단계</div>
+          <h3>국소 대비로 구조를 다시 짓습니다</h3>
+          <p>앞 단계까지는 "선을 찾고 글자를 지우는" 순서라 글자 획 일부가 벽으로 남고, 연한 벽은 빠집니다. 그래서 주변 배경보다 확실히 어두운 잉크와 방 색면으로 벽을 처음부터 다시 짓고, 앞의 결과는 근거로만 씁니다.</p>
+          <ul>
+            <li>모든 길이 기준은 사진 폭이나 글자 높이에 비례합니다. 해상도가 달라도 같은 코드가 돕니다.</li>
+            <li>끊긴 칸막이는 끝이 기존 벽에 닿을 때만 잇고, 여닫이 문 원호와 범례는 지웁니다.</li>
+          </ul>
+        </article>
+
+        <article class="step" data-k="9" data-cap="최종 2D 지도(점유 격자): 검정 0 = 벽, 흰색 255 = 다닐 수 있는 곳.">
+          <div class="no">9단계</div>
+          <h3>벽과 빈 곳, 두 값만 남깁니다</h3>
+          <p>계단 빗금 사이가 통로처럼 열리지 않게 계단을 영역으로 막고, 안내판 테두리가 두 번째 외벽으로 남은 곳은 지웁니다. 결과는 ROS 로봇 내비게이션이 바로 읽는 흑백 이진 지도입니다.</p>
+          <p class="why">문은 그림에 그려진 틈만 인정합니다. 닫힌 방에 틈을 새로 뚫지 않습니다.</p>
+        </article>
+
+        <article class="step" data-k="10" data-cap="방 칸(청록)과 방 번호. 번호는 3단계에서 읽어 둔 글자에서 붙였습니다.">
+          <div class="no">10단계</div>
+          <h3>방에 이름을 붙입니다</h3>
+          <p>방의 모양은 안내도에 칠해진 색면과 지도의 벽 칸에서, 방의 이름은 3단계 OCR 결과에서 가져옵니다. 화장실은 '네모 판 안 흰 사람' 표지로 찾습니다.</p>
+          <p>이 정보는 흑백 지도에 칠하지 않고 별도 층으로 내보냅니다. 로봇은 이 <span class="nw">방 번호</span>와 실제 명판 사진을 맞춰 자기가 몇 층 어디에 있는지 찾습니다.</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="general">
+  <div class="wrap">
+    <div class="head">
+      <h2>같은 코드로 세 건물 24개 층</h2>
+      <p class="soft">건물마다 색과 선 굵기가 달라도 코드는 그대로 두고 설정 파일만 바꿉니다. 그림을 누르면 그 층으로 지도 만들기 화면이 열립니다.</p>
+    </div>
+    <div class="stack" id="stack">
+      <div class="st-view">
+        <canvas aria-hidden="true"></canvas>
+        <div class="st-tabs" role="group" aria-label="쌓아 볼 건물"></div>
+        <p class="st-hint">끌어서 돌려 보고, 층을 누르면 그 층으로 지도를 만듭니다</p>
+      </div>
+      <aside class="st-board" aria-label="층 안내">
+        <p class="st-dir-name"></p>
+        <ol class="st-dir"></ol>
+      </aside>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="건물 고르기"></div>
+    <div class="bldg" id="bldg"></div>
+  </div>
+</section>
+
+<section class="block try" id="try">
+  <div class="wrap">
+    <div class="head">
+      <h2>직접 해 보기</h2>
+      <p class="soft">설치도 가입도 필요 없습니다. 처음이면 따라하기가 화면을 하나씩 짚어 줍니다.</p>
+    </div>
+    <div class="try-grid">
+      <a class="try-card" href="make.html?tour=1">
+        <div class="try-shot"><span class="try-dots" aria-hidden="true"><i></i><i></i><i></i></span><img src="assets/img/try_make.webp" alt="지도 만들기 화면: 왼쪽에서 층을 고르고 오른쪽에서 단계별 결과를 봅니다" loading="lazy" width="960" height="570"></div>
+        <div class="try-body">
+          <h3>지도 만들기</h3>
+          <ol class="try-steps">
+            <li>예시 층을 고르거나 내 안내도 사진을 올립니다</li>
+            <li>사진이 지도로 바뀌는 과정을 단계별로 봅니다</li>
+            <li>같은 계산을 내 브라우저에서 직접 돌려 봅니다</li>
+          </ol>
+          <span class="try-go">따라하기로 시작</span>
+        </div>
+      </a>
+      <a class="try-card" href="edit.html?ex=kci/4F&amp;tour=1">
+        <div class="try-shot"><span class="try-dots" aria-hidden="true"><i></i><i></i><i></i></span><img src="assets/img/try_edit.webp" alt="지도 편집 화면: 가운데 지도를 고치고 오른쪽에서 방 번호를 확인합니다" loading="lazy" width="960" height="570"></div>
+        <div class="try-body">
+          <h3>지도 편집</h3>
+          <ol class="try-steps">
+            <li>끊긴 벽은 그리고, 남은 얼룩은 지웁니다</li>
+            <li>잘못 읽은 방 번호를 바로 고칩니다</li>
+            <li>로봇이 쓰는 ROS 지도 파일로 내려받습니다</li>
+          </ol>
+          <span class="try-go">따라하기로 시작</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  지도 생성 코드는 Python(OpenCV·SciPy)으로 쓰였고, 이 사이트에서는 Pyodide 로 브라우저 안에서 그대로 실행합니다. 사진은 서버로 보내지 않습니다.
+  <a href="https://github.com/Wjs-SH/Wjs-SH.github.io" rel="noopener">GitHub</a>
+</div></footer>
+
+<script src="assets/js/home.js" type="module"></script>
+<script src="assets/js/hero3d.js" type="module"></script>
+<script src="assets/js/stack3d.js" type="module"></script>
+</body>
+</html>
